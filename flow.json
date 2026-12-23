@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "flusso.strategy_flow.v2",
+  "origin": "authored",
+  "inputs": [
+    {"id":"polymarket-books","kind":"market","title":"Polymarket contracts, rules and books","lane":"polymarket","venue":"polymarket"},
+    {"id":"kalshi-books","kind":"market","title":"Kalshi contracts, rules and books","lane":"kalshi","venue":"kalshi"},
+    {"id":"allocation","kind":"account","title":"Your allocation and risk limits"}
+  ],
+  "lanes": [
+    {"id":"polymarket","title":"Polymarket leg","venue":"polymarket"},
+    {"id":"kalshi","title":"Kalshi leg","venue":"kalshi"}
+  ],
+  "groups": [
+    {"id":"match","title":"Match"},
+    {"id":"price","title":"Price"},
+    {"id":"hedge","title":"Hedge"}
+  ],
+  "nodes": [
+    {"id":"run","kind":"trigger","title":"Each run","group":"match"},
+    {"id":"filter","kind":"compute","title":"Keep politics contracts only","group":"match","detail":["Elections, nominations, appointments, legislation and leadership"],"in":["polymarket","kalshi"]},
+    {"id":"fresh","kind":"condition","title":"Fresh and complete?","group":"match","detail":["Market data no older than 5 minutes","No missing venue, contract, outcome or price"]},
+    {"id":"same","kind":"ai_decision","title":"The same question on both venues?","emphasis":"key","group":"match","detail":["Office, race, candidate, threshold, authority and timing all agree","Settlement rules read in full on both venues","No outcome where both contracts pay, or neither does"]},
+    {"id":"cost","kind":"compute","title":"Price both directions in dollars","group":"price","detail":["Yes on one venue plus No on the other","Fees on both venues added","Prices you can fill at your size, from both books"]},
+    {"id":"gap","kind":"condition","title":"Total under $1.00?","group":"price"},
+    {"id":"size","kind":"size","title":"The same number of contracts on each venue","group":"hedge","in":["hedge","allocation"]},
+    {"id":"limits","kind":"risk","title":"Within your risk limits?","group":"hedge","detail":["The same question is not already held","Both legs fill under $1.00, or neither is placed"]},
+    {"id":"polymarket-leg","kind":"order","title":"Buy one side on Polymarket","venue":"polymarket","side":"buy","lane":"polymarket","group":"hedge"},
+    {"id":"kalshi-leg","kind":"order","title":"Buy the other side on Kalshi","venue":"kalshi","side":"buy","lane":"kalshi","group":"hedge"},
+    {"id":"settle","kind":"wait","title":"Hold both to settlement","join":"all","in":["polymarket","kalshi"]},
+    {"id":"report","kind":"record","title":"Report the run"},
+    {"id":"stand-down","kind":"end","title":"Stand down and report why"}
+  ],
+  "outputs": [
+    {"id":"polymarket-orders","kind":"order","title":"Polymarket orders","lane":"polymarket","venue":"polymarket"},
+    {"id":"kalshi-orders","kind":"order","title":"Kalshi orders","lane":"kalshi","venue":"kalshi"},
+    {"id":"run-report","kind":"record","title":"Run report"}
+  ],
+  "edges": [
+    {"from":"run","to":"filter.polymarket"},
+    {"from":"run","to":"filter.kalshi"},
+    {"from":"polymarket-books","to":"filter.polymarket"},
+    {"from":"kalshi-books","to":"filter.kalshi"},
+    {"from":"filter","to":"fresh"},
+    {"from":"fresh.yes","to":"same"},
+    {"from":"fresh.no","to":"stand-down","label":"stale or missing"},
+    {"from":"same.yes","to":"cost","label":"equivalent"},
+    {"from":"same.no","to":"stand-down","label":"not a hedge"},
+    {"from":"cost","to":"gap"},
+    {"from":"gap.yes","to":"size.hedge"},
+    {"from":"gap.no","to":"stand-down","label":"no gap"},
+    {"from":"allocation","to":"size.allocation"},
+    {"from":"size","to":"limits"},
+    {"from":"limits.yes","to":"polymarket-leg"},
+    {"from":"limits.yes","to":"kalshi-leg"},
+    {"from":"limits.no","to":"stand-down"},
+    {"from":"polymarket-leg","to":"settle.polymarket"},
+    {"from":"kalshi-leg","to":"settle.kalshi"},
+    {"from":"polymarket-leg","to":"polymarket-orders"},
+    {"from":"kalshi-leg","to":"kalshi-orders"},
+    {"from":"settle","to":"report"},
+    {"from":"report","to":"run-report"}
+  ]
+}
