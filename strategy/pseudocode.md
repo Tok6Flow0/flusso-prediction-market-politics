@@ -20,11 +20,16 @@ require current_account_limits_and_authorized_route()
 reject_stale_or_incomplete_candidates()
 
 for each question in the politics category:
-    for each pair across venues with fresh_books(max_age = 5 minutes):
+    for each pair across venues with fresh_snapshots(max_age = 5 minutes):
+        leads = optional_news_by_title_once(pair, hours=72, limit=5)
+        facts = verify_contracts_against_named_sources(pair, deduplicate(leads))
+        if unresolved_conflict(facts) or missing_rules(facts): continue
+        if different_cutoffs_or_certification_paths(facts): continue
+        if not executable_books_after_research(pair, max_age=30 seconds): continue
         A, local = budget(pair.venues)
         for yes, no in both_opposite_orientations(pair):
             if usd_ask(yes) + usd_ask(no) >= 1: continue
-            if not mutually_exclusive_and_exhaustive(pair.rules): continue
+            if not exactly_one_full_dollar_in_every_case(facts, yes, no): continue
             if exposed_or_pending(pair.canonical_question): continue
             for q in common_whole_sizes_descending(yes, no):
                 cy, cn = worst_costs_at_tick_limits_including_fees(q)

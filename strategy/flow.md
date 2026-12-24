@@ -1,5 +1,7 @@
 # Prediction Market Politics order flow
 
+The [research check](research.md) runs on shortlisted markets. Use available news to find changes, resolve material conflicts against primary evidence and price the order from fresh books. An empty feed leaves coverage unknown.
+
 The [machine-readable flow](../flow.json) includes the market feeds and account inputs. With both venues funded, the smaller local balance can still determine the number of pairs.
 
 Auto keeps 10% free on each selected venue and applies the account’s tighter caps. Both orders must pass preflight before either is sent.

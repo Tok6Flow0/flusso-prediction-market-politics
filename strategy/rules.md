@@ -1,5 +1,7 @@
 # Prediction Market Politics rules
 
+Before sizing, use the [research guide](research.md). Check the controlling election or legislative record and the event and reporting cutoffs. Test a change between the two deadlines. A difference in who can call the outcome can disqualify the pair.
+
 | Step | Decision |
 | --- | --- |
 | **Scope** | Elections, nominations, appointments, legislation and political leadership. Filter by category before comparing markets. |
