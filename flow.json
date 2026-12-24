@@ -4,7 +4,7 @@
   "inputs": [
     {"id":"polymarket-books","kind":"market","title":"Polymarket politics contracts and books","lane":"polymarket","venue":"polymarket"},
     {"id":"kalshi-books","kind":"market","title":"Kalshi politics contracts and books","lane":"kalshi","venue":"kalshi"},
-    {"id":"allocation","kind":"account","title":"Your allocation and risk preset"}
+    {"id":"allocation","kind":"account","title":"Venue spendable funds and strategy caps"}
   ],
   "lanes": [
     {"id":"polymarket","title":"Polymarket leg","venue":"polymarket"},
@@ -21,10 +21,10 @@
     {"id":"fresh","kind":"condition","title":"Complete data within 5 minutes?","group":"screen"},
     {"id":"gap","kind":"condition","title":"Can either direction cost less than $1?","group":"screen","detail":["Compare opposing asks in USD","Recheck actual fees and size after review"]},
     {"id":"same","kind":"ai_decision","title":"Same real-world outcome on both venues?","emphasis":"key","group":"review","detail":["Office, race, candidate, place and cycle matched by meaning","Settlement rules reconciled: plurality or majority, runoff, call timing, official source"]},
-    {"id":"size","kind":"size","title":"Match whole payout units","group":"hedge","in":["hedge","allocation"],"detail":["Cap both buys and fees at 5% of unused allocation","Use the largest count within both books and budgets"]},
+    {"id":"size","kind":"size","title":"Size equal units from both balances","group":"hedge","in":["hedge","allocation"],"detail":["Keep 10% free per venue and cap A by unused allocation","Cap both buys and fees at 5% of A","Use the largest count within both books and budgets"]},
     {"id":"limits","kind":"risk","title":"Positive net margin at both limits?","group":"hedge","detail":["Books within 30 seconds and both venues funded","No duplicate exposure or pending orders","Reserve both legs within account limits"]},
-    {"id":"polymarket-leg","kind":"order","title":"Submit Polymarket limit buy","venue":"polymarket","lane":"polymarket","group":"hedge","side":"buy"},
-    {"id":"kalshi-leg","kind":"order","title":"Submit opposite Kalshi limit buy","lane":"kalshi","group":"hedge","side":"buy","venue":"kalshi"},
+    {"id":"polymarket-leg","kind":"order","title":"Submit Polymarket limit buy","venue":"polymarket","lane":"polymarket","group":"hedge","side":"buy","orderType":"limit"},
+    {"id":"kalshi-leg","kind":"order","title":"Submit opposite Kalshi limit buy","lane":"kalshi","group":"hedge","side":"buy","venue":"kalshi","orderType":"limit"},
     {"id":"filled","kind":"condition","title":"Equal confirmed fills above zero?","join":"all","in":["polymarket","kalshi"],"group":"hedge"},
     {"id":"repair","kind":"compute","title":"Cancel residuals and recheck fills","detail":["Reprice missing units once within the caps","Flag remaining exposure and block entries","Track any fills through settlement"],"group":"hedge"},
     {"id":"settle","kind":"wait","title":"Reconcile both settlements"},

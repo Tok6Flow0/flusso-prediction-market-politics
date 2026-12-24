@@ -1,6 +1,8 @@
 # Prediction Market Politics order flow
 
-The [machine-readable flow](../flow.json) includes the data sources, account inputs and venue outputs for the [procedure](../STRATEGY.md).
+The [machine-readable flow](../flow.json) includes the market feeds and account inputs. With both venues funded, the smaller local balance can still determine the number of pairs.
+
+Auto keeps 10% free on each selected venue and applies the account’s tighter caps. Both orders must pass preflight before either is sent.
 
 ```mermaid
 flowchart TD
@@ -9,7 +11,7 @@ flowchart TD
     n2{"Complete data within 5 minutes?"}
     n3{"Can either direction cost less than $1?"}
     n4{"Same real-world outcome on both venues?"}
-    n5["Match whole payout units"]
+    n5["Size equal units from both balances"]
     n6{"Positive net margin at both limits?"}
     n7["Submit Polymarket limit buy"]
     n8["Submit opposite Kalshi limit buy"]
@@ -37,3 +39,5 @@ flowchart TD
     n9 -->|no| n10
     n10 --> n12
 ```
+
+See the [order procedure](../STRATEGY.md) for hold receipts, cancellation and recovery.
