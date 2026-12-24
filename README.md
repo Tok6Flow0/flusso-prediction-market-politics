@@ -9,78 +9,55 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-5b5347?style=flat-square"></a>
 </p>
 
-This repository is the whole strategy: the prompt an AI follows, the rules behind it, the arithmetic, and the decision flow. Nothing is held back inside Flusso. Read it, run it with any agent, or fork it and change it.
+# Prediction Market Politics
 
-| | |
+Compare two versions of the same question. For a valid hedge, exactly one purchased side must pay a dollar per unit. The first pass looks for a spread between opposing asks. The hard part is proving the contracts resolve on the same fact.
+
+A media projection and a certified election result can diverge during a recount. Even a large gap fails that match. Once the rules match, reprice both directions using the quantity the account can fund. A cheap first contract can hide an unprofitable last one.
+
+## Trading rules
+
+| Step | Decision |
 | --- | --- |
-| Tier | **Prompt.** A directive, with no trade record attached. [What the tiers mean](https://flusso.stream/how-it-works#community) |
-| Market | Prediction markets |
-| Reads and trades | Polymarket and Kalshi |
-| Decision | AI judgment for contract equivalence, fixed arithmetic for price. |
+| **Scope** | Elections, nominations, appointments, legislation and political leadership. Filter by category before comparing markets. |
+| **Screen** | Use fresh two-sided books. Compare both YES/NO orientations in USD, then read both settlement rules in full. |
+| **Match** | Verify the election, office, candidate, jurisdiction and certification rule. Include cancellation, tie, dispute and timing rules. Exactly one leg must pay under every permitted outcome. |
+| **Size** | Use up to 5% of unused strategy allocation for the complete pair. Match whole $1 payout units. Check both fees, local funding and actual depth. |
+| **Entry** | Choose the feasible pair with the greatest positive net dollar margin at its limits. Exclude duplicates and recheck both books within 30 seconds. |
+| **Orders** | Submit both limit buys together. Each venue fills independently. |
+| **Mismatch** | Cancel unfilled orders, reconcile late fills and reprice the missing units once within the original limits. Flag any exposure that remains. |
+| **Exit** | Hold matched units to settlement and reconcile both credits, including fees and disputes. |
 
-## The idea
+## Run the procedure
 
-Polymarket and Kalshi often list the same real-world question. Each prices it on its own, so the two prices drift apart. If Yes costs 58 cents on one venue and No costs 38 cents on the other, both can be bought for 96 cents, and exactly one of them pays a dollar.
+1. Open [Prediction Market Politics in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-prediction-market-politics) and fork version 2.0.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+2. Select the account and execution mode. Confirm the strategy allocation, venue permissions, cadence and risk limits. Validate the draft and check the runner supports both legs and order cancellation.
+3. On a qualifying run, check the order receipt against actual fills. The procedure uses the active execution route. Loading the document leaves account permissions unchanged.
 
-That only works if the two contracts really are the same question. Two listings can share a headline and still settle on different events. One market pays on the election-night call and the other on inauguration. One needs a plurality and the other a majority. One counts a runoff and the other does not.
+## TradingView
 
-So the price is the easy half. The strategy asks an AI to read both sets of settlement rules and decide whether one real-world outcome pays one contract and not the other in every case. Only then does it look at the gap. When it is unsure, it does not trade.
+Paste [indicator.pine](strategy/indicator.pine) into TradingView’s Pine Editor, save it and add it to the chart. In Settings → Inputs, replace every default Close source with the corresponding synchronized external plot. The source must return `na` for stale or missing observations.
 
-## The rules
+Bind the two opposing marginal buy limits in dollars and combined fees in dollars for the full quantity. Enter the same whole quantity and confirm rule equivalence. Add a second instance for the reverse orientation. With 50 units at 0.58 and 0.38 and $1 in total fees, the plot reads $1.00. At $2 in fees there is no positive alert.
 
-| | |
+Enable **All external plots are mapped** last. Select the study’s alert condition and use Once Per Bar Close. Recreate alerts after input changes. This Pine v6 indicator calculates a screen from supplied plots. It has no exchange connection and cannot verify orders or settlements. See [TradingView’s source inputs](https://www.tradingview.com/pine-script-docs/concepts/inputs/).
+
+## Files
+
+| File | Purpose |
 | --- | --- |
-| **Scope** | Elections, nominations, appointments, legislative outcomes, and leadership questions. |
-| **Matches** | Contracts by meaning, never by title: the office, race, and jurisdiction; the candidate or entity; the threshold that decides the outcome; the authority that settles it; the timing window. |
-| **Reconciles** | The settlement rules on both venues before price is considered. If one outcome could pay both contracts or neither, the pair is rejected. |
-| **Enters when** | Yes on one venue plus No on the other, plus fees on both, costs less than the $1.00 that one of them must pay. |
-| **Sizes** | From the owner's allocation and risk limits, capped by what both order books can fill at the quoted prices. |
-| **Exits when** | The contracts settle. The position is built to be held, not traded. |
-| **Stands down when** | Settlement definitions conflict or stay ambiguous, only one venue lists the question, a required field is missing, or market data is older than 5 minutes. |
+| [STRATEGY.md](STRATEGY.md) | Full order, recovery and exit procedure |
+| [Rules](strategy/rules.md) | Entry and management checks |
+| [Calculations](strategy/arithmetic.md) | Sizing formulas and worked examples |
+| [Pseudocode](strategy/pseudocode.md) | Decision loop |
+| [Flow chart](strategy/flow.md) and [flow.json](flow.json) | Human and machine-readable flows |
+| [indicator.pine](strategy/indicator.pine) | Pine v6 study with setup and alert notes |
+| [flusso.json](flusso.json) | Community manifest and file paths |
 
-The full directive is in [`STRATEGY.md`](STRATEGY.md). The same rules are written as [pseudocode](strategy/pseudocode.md), as [arithmetic with a worked example](strategy/arithmetic.md), and as a [flow chart](strategy/flow.md).
+## Risks and evidence
 
-## Run it
+Settlement rules can diverge after a dispute. Parallel buys can fill unevenly, leaving a directional position. On a buy-only route, the unmatched contract may tie up capital until resolution.
 
-**With any AI agent.** Give your agent the contents of [`STRATEGY.md`](STRATEGY.md) and access to live market data for the venues above. The prompt names every reading it needs and tells the agent to stop when one is missing.
+This is a **Prompt** listing. The [evidence directory](evidence/) has no verified trading record. All examples are illustrative. Trading can lose capital.
 
-**In Flusso.** Open [Community](https://flusso.stream/community), choose Prediction Market Politics, and fork it into the Strategy Builder. Your copy starts as a draft. It places no orders until you connect a venue and switch it on, and it trades inside the limits you set on your account.
-
-**With your own AI connected to Flusso.** [Connect your agent](https://flusso.stream/mcp/connect) and ask it to run this strategy. It reads the same market data Flusso does and reports every run, including the ones where it does nothing.
-
-## What is in this repository
-
-| File | What it is |
-| --- | --- |
-| [`STRATEGY.md`](STRATEGY.md) | The prompt. Self-contained, written for an AI agent. |
-| [`strategy/rules.md`](strategy/rules.md) | Every rule in one table. |
-| [`strategy/pseudocode.md`](strategy/pseudocode.md) | The decision loop, line by line. |
-| [`strategy/arithmetic.md`](strategy/arithmetic.md) | The formulas, with a worked example. |
-| [`strategy/flow.md`](strategy/flow.md) | The decision as a flow chart. |
-| [`flow.json`](flow.json) | The same flow chart as data, drawn by Flusso Community. |
-| [`flusso.json`](flusso.json) | The manifest Flusso Community reads to list this repository. |
-| [`evidence/`](evidence/) | Trade records. Empty for now. |
-
-## Evidence
-
-This repository is published at the **Prompt** tier. It contains no trade record, and nothing here is a claim about performance.
-
-When a record is published it will appear in [`evidence/`](evidence/) as a CSV with a signed statement from Flusso beside it, so anyone can check that the file has not been edited since it was exported.
-
-## Risks
-
-- **Equivalence is a judgment.** The whole trade rests on two contracts settling on the same fact. An AI reads the rules and can be wrong. If the contracts diverge, both legs can lose.
-- **Venues can settle differently in practice.** Even with matching rules, two venues can read the same event differently, dispute it, or settle on different days.
-- **Politics changes the question.** A withdrawal, a death, a court ruling, or a delayed certification can resolve two similar contracts in opposite directions.
-- **Capital is locked until settlement.** A small margin on a contract that settles months away is a poor use of money, and the position cannot be closed early without giving the margin back.
-- **The gap is thin at size.** Order books on event contracts are shallow. The margin at 50 contracts is often gone at 500.
-
-This is not investment advice. Trading can lose all of the money you put into it. You decide whether and how to use this strategy, and you are responsible for the orders your agent places.
-
-## Publish your own
-
-Any public repository with the topic `flusso-strategy` and a `flusso.json` at its root is listed in Flusso Community. [Read the publishing guide](https://flusso.stream/how-it-works#community).
-
-## License
-
-[MIT](LICENSE). Use it, change it, and publish what you build.
+[MIT license](LICENSE)

@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Prediction Market Politics",
-  "summary": "Buy both sides of one political question across Polymarket and Kalshi when the two prices leave a gap.",
+  "summary": "Buy matched politics contracts on Kalshi and Polymarket with equal payouts and a positive margin after fees.",
   "kind": "prompt",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "markets": [
     "prediction-markets"
   ],
@@ -25,7 +25,8 @@
     "rules": "strategy/rules.md",
     "pseudocode": "strategy/pseudocode.md",
     "arithmetic": "strategy/arithmetic.md",
-    "flow": "strategy/flow.md"
+    "flow": "strategy/flow.md",
+    "pine": "strategy/indicator.pine"
   },
   "evidence": [],
   "author": {
