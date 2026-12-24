@@ -2,62 +2,65 @@
   "schemaVersion": "flusso.strategy_flow.v2",
   "origin": "authored",
   "inputs": [
-    {"id":"polymarket-books","kind":"market","title":"Polymarket contracts, rules and books","lane":"polymarket","venue":"polymarket"},
-    {"id":"kalshi-books","kind":"market","title":"Kalshi contracts, rules and books","lane":"kalshi","venue":"kalshi"},
-    {"id":"allocation","kind":"account","title":"Your allocation and risk limits"}
+    {"id":"polymarket-books","kind":"market","title":"Polymarket politics contracts and books","lane":"polymarket","venue":"polymarket"},
+    {"id":"kalshi-books","kind":"market","title":"Kalshi politics contracts and books","lane":"kalshi","venue":"kalshi"},
+    {"id":"allocation","kind":"account","title":"Your allocation and risk preset"}
   ],
   "lanes": [
     {"id":"polymarket","title":"Polymarket leg","venue":"polymarket"},
     {"id":"kalshi","title":"Kalshi leg","venue":"kalshi"}
   ],
   "groups": [
-    {"id":"match","title":"Match"},
-    {"id":"price","title":"Price"},
+    {"id":"screen","title":"Screen"},
+    {"id":"review","title":"Review"},
     {"id":"hedge","title":"Hedge"}
   ],
   "nodes": [
-    {"id":"run","kind":"trigger","title":"Each run","group":"match"},
-    {"id":"filter","kind":"compute","title":"Keep politics contracts only","group":"match","detail":["Elections, nominations, appointments, legislation and leadership"],"in":["polymarket","kalshi"]},
-    {"id":"fresh","kind":"condition","title":"Fresh and complete?","group":"match","detail":["Market data no older than 5 minutes","No missing venue, contract, outcome or price"]},
-    {"id":"same","kind":"ai_decision","title":"The same question on both venues?","emphasis":"key","group":"match","detail":["Office, race, candidate, threshold, authority and timing all agree","Settlement rules read in full on both venues","No outcome where both contracts pay, or neither does"]},
-    {"id":"cost","kind":"compute","title":"Price both directions in dollars","group":"price","detail":["Yes on one venue plus No on the other","Fees on both venues added","Prices you can fill at your size, from both books"]},
-    {"id":"gap","kind":"condition","title":"Total under $1.00?","group":"price"},
-    {"id":"size","kind":"size","title":"The same number of contracts on each venue","group":"hedge","in":["hedge","allocation"]},
-    {"id":"limits","kind":"risk","title":"Within your risk limits?","group":"hedge","detail":["The same question is not already held","Both legs fill under $1.00, or neither is placed"]},
-    {"id":"polymarket-leg","kind":"order","title":"Buy one side on Polymarket","venue":"polymarket","side":"buy","lane":"polymarket","group":"hedge"},
-    {"id":"kalshi-leg","kind":"order","title":"Buy the other side on Kalshi","venue":"kalshi","side":"buy","lane":"kalshi","group":"hedge"},
-    {"id":"settle","kind":"wait","title":"Hold both to settlement","join":"all","in":["polymarket","kalshi"]},
-    {"id":"report","kind":"record","title":"Report the run"},
-    {"id":"stand-down","kind":"end","title":"Stand down and report why"}
+    {"id":"scan","kind":"trigger","title":"Reconcile fills and settlements","group":"screen"},
+    {"id":"filter","kind":"compute","title":"Keep politics contracts only","group":"screen","in":["polymarket","kalshi"]},
+    {"id":"fresh","kind":"condition","title":"Complete data within 5 minutes?","group":"screen"},
+    {"id":"gap","kind":"condition","title":"Can either direction cost less than $1?","group":"screen","detail":["Compare opposing asks in USD","Recheck actual fees and size after review"]},
+    {"id":"same","kind":"ai_decision","title":"Same real-world outcome on both venues?","emphasis":"key","group":"review","detail":["Office, race, candidate, place and cycle matched by meaning","Settlement rules reconciled: plurality or majority, runoff, call timing, official source"]},
+    {"id":"size","kind":"size","title":"Match whole payout units","group":"hedge","in":["hedge","allocation"],"detail":["Cap both buys and fees at 5% of unused allocation","Use the largest count within both books and budgets"]},
+    {"id":"limits","kind":"risk","title":"Positive net margin at both limits?","group":"hedge","detail":["Books within 30 seconds and both venues funded","No duplicate exposure or pending orders","Reserve both legs within account limits"]},
+    {"id":"polymarket-leg","kind":"order","title":"Submit Polymarket limit buy","venue":"polymarket","lane":"polymarket","group":"hedge","side":"buy"},
+    {"id":"kalshi-leg","kind":"order","title":"Submit opposite Kalshi limit buy","lane":"kalshi","group":"hedge","side":"buy","venue":"kalshi"},
+    {"id":"filled","kind":"condition","title":"Equal confirmed fills above zero?","join":"all","in":["polymarket","kalshi"],"group":"hedge"},
+    {"id":"repair","kind":"compute","title":"Cancel residuals and recheck fills","detail":["Reprice missing units once within the caps","Flag remaining exposure and block entries","Track any fills through settlement"],"group":"hedge"},
+    {"id":"settle","kind":"wait","title":"Reconcile both settlements"},
+    {"id":"log","kind":"record","title":"Record orders, fills and remaining exposure"},
+    {"id":"skip","kind":"end","title":"Record the failed check"},
+    {"id":"order-of-checks","kind":"note","title":"Check rules, then walk both books before submitting.","about":"same"}
   ],
   "outputs": [
     {"id":"polymarket-orders","kind":"order","title":"Polymarket orders","lane":"polymarket","venue":"polymarket"},
     {"id":"kalshi-orders","kind":"order","title":"Kalshi orders","lane":"kalshi","venue":"kalshi"},
-    {"id":"run-report","kind":"record","title":"Run report"}
+    {"id":"journal","kind":"journal","title":"Journal entry"}
   ],
   "edges": [
-    {"from":"run","to":"filter.polymarket"},
-    {"from":"run","to":"filter.kalshi"},
     {"from":"polymarket-books","to":"filter.polymarket"},
     {"from":"kalshi-books","to":"filter.kalshi"},
+    {"from":"scan","to":"filter.polymarket"},
     {"from":"filter","to":"fresh"},
-    {"from":"fresh.yes","to":"same"},
-    {"from":"fresh.no","to":"stand-down","label":"stale or missing"},
-    {"from":"same.yes","to":"cost","label":"equivalent"},
-    {"from":"same.no","to":"stand-down","label":"not a hedge"},
-    {"from":"cost","to":"gap"},
-    {"from":"gap.yes","to":"size.hedge"},
-    {"from":"gap.no","to":"stand-down","label":"no gap"},
+    {"from":"fresh.yes","to":"gap"},
+    {"from":"fresh.no","to":"skip","label":"fail closed"},
+    {"from":"gap.yes","to":"same"},
+    {"from":"gap.no","to":"skip","label":"no gap"},
+    {"from":"same.yes","to":"size.hedge","label":"equivalent"},
+    {"from":"same.no","to":"skip","label":"definitions conflict"},
     {"from":"allocation","to":"size.allocation"},
     {"from":"size","to":"limits"},
     {"from":"limits.yes","to":"polymarket-leg"},
     {"from":"limits.yes","to":"kalshi-leg"},
-    {"from":"limits.no","to":"stand-down"},
-    {"from":"polymarket-leg","to":"settle.polymarket"},
-    {"from":"kalshi-leg","to":"settle.kalshi"},
+    {"from":"limits.no","to":"skip","label":"rejected"},
+    {"from":"polymarket-leg","to":"filled.polymarket"},
+    {"from":"kalshi-leg","to":"filled.kalshi"},
     {"from":"polymarket-leg","to":"polymarket-orders"},
     {"from":"kalshi-leg","to":"kalshi-orders"},
-    {"from":"settle","to":"report"},
-    {"from":"report","to":"run-report"}
+    {"from":"settle","to":"log"},
+    {"from":"log","to":"journal"},
+    {"from":"filled.yes","to":"settle"},
+    {"from":"filled.no","to":"repair"},
+    {"from":"repair","to":"log"}
   ]
 }
