@@ -1,13 +1,14 @@
-# Prediction Market Politics: the rules
+# Prediction Market Politics rules
 
-| | |
+| Step | Decision |
 | --- | --- |
-| **Scope** | Elections, nominations, appointments, legislative outcomes, and leadership questions. |
-| **Matches** | Contracts by meaning, never by title: the office, race, and jurisdiction; the candidate or entity; the threshold that decides the outcome; the authority that settles it; the timing window. |
-| **Reconciles** | The settlement rules on both venues before price is considered. If one outcome could pay both contracts or neither, the pair is rejected. |
-| **Enters when** | Yes on one venue plus No on the other, plus fees on both, costs less than the $1.00 that one of them must pay. |
-| **Sizes** | From the owner's allocation and risk limits, capped by what both order books can fill at the quoted prices. |
-| **Exits when** | The contracts settle. The position is built to be held, not traded. |
-| **Stands down when** | Settlement definitions conflict or stay ambiguous, only one venue lists the question, a required field is missing, or market data is older than 5 minutes. |
+| **Scope** | Elections, nominations, appointments, legislation and political leadership. Filter by category before comparing markets. |
+| **Screen** | Use fresh two-sided books. Compare both YES/NO orientations in USD, then read both settlement rules in full. |
+| **Match** | Verify the election, office, candidate, jurisdiction and certification rule. Include cancellation, tie, dispute and timing rules. Exactly one leg must pay under every permitted outcome. |
+| **Size** | Use up to 5% of unused strategy allocation for the complete pair. Match whole $1 payout units. Check both fees, local funding and actual depth. |
+| **Entry** | Choose the feasible pair with the greatest positive net dollar margin at its limits. Exclude duplicates and recheck both books within 30 seconds. |
+| **Orders** | Submit both limit buys together. Each venue fills independently. |
+| **Mismatch** | Cancel unfilled orders, reconcile late fills and reprice the missing units once within the original limits. Flag any exposure that remains. |
+| **Exit** | Hold matched units to settlement and reconcile both credits, including fees and disputes. |
 
-These rules summarize [`STRATEGY.md`](../STRATEGY.md). Where the two differ, the prompt is the authority.
+Use the [full procedure](../STRATEGY.md) for data age, sizing, retries and reconciliation. The [worked example](arithmetic.md) uses hypothetical inputs.

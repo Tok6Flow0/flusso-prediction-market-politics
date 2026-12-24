@@ -1,56 +1,29 @@
-# Prediction Market Politics: the arithmetic
+# Prediction Market Politics calculations
 
-## One of them must pay
+Work in USD. A winning unit pays $1. Convert a price expressed in cents by dividing once by 100. A probability of 0.58 is already $0.58 per unit.
 
-If the two contracts are equivalent, exactly one of Yes and No is true at settlement. Owning Yes on one venue and No on the other pays $1.00 per contract pair, whatever happens.
-
-```
-cost   = ask_yes(venue 1) + ask_no(venue 2)        dollars per $1.00 of payout
-fees   = fee(venue 1) + fee(venue 2)
-margin = 1.00 − cost − fees
-open only if margin > 0
+```text
+pair budget = min(0.05 × unused allocation, remaining account limits)
+leg cost(q) = q × marginal ask rounded up to tick + maximum leg fee(q)
+C(q)        = YES cost(q) + NO cost(q) + any separate settlement fees
+margin(q)   = q × $1 − C(q)
 ```
 
-## Put both venues in the same units
-
-```
-Kalshi      quotes cents         62    →  $0.62
-Polymarket  quotes probability   0.62  →  $0.62
-```
-
-## Price at your size, not at the top of the book
-
-```
-fill_price(size) = total paid walking the asks to fill `size` contracts ÷ size
-```
-
-A gap that exists for the first 50 contracts can be gone by the 500th. The margin is computed at the size you will trade.
-
-## Return on the capital tied up
-
-The position ties up `cost + fees` until settlement.
-
-```
-return      = margin ÷ (cost + fees)
-annualised  = return × 365 ÷ days_to_settlement
-```
+Use the largest common whole quantity with a positive margin, C within budget and each leg funded locally. Walk both books again when the size changes. The marginal limit bounds the debit even if every unit fills at the worst accepted price.
 
 ## Worked example
 
-These numbers illustrate the arithmetic. They are not a record of any trade.
+With $1,000 unused and depth for 50 pairs, the budget is $50.00.
 
-| | Venue 1 | Venue 2 |
-| --- | --- | --- |
-| Side bought | Yes | No |
-| Fill price at 400 contracts | $0.58 | $0.38 |
-| Fees per contract | $0.01 | $0.01 |
+| Cash flow | Calculation | USD |
+| --- | --- | ---: |
+| YES | 50 × $0.58 | $29.00 |
+| NO | 50 × $0.38 | $19.00 |
+| Total fees | Hypothetical | $1.00 |
+| Total debit | Both legs plus fees | $49.00 |
+| Projected payout | 50 × $1 | $50.00 |
+| Projected margin | $50.00 − $49.00 | $1.00 |
 
-```
-cost   = 0.58 + 0.38 = 0.96
-fees   = 0.01 + 0.01 = 0.02
-margin = 1.00 − 0.96 − 0.02 = 0.02 per contract pair
-```
+If fees reach $2.00, the spread disappears. Recheck smaller lots. If 50 YES and 42 NO fill, only 42 pairs are matched. Cancel remaining orders, confirm final counts and price the missing eight NO units before any repair.
 
-On 400 contract pairs the position costs $392.00 and pays $400.00 at settlement, a margin of $8.00, or 2.04%. Settling in 30 days, that annualises to 24.83%. The same $8.00 settling in 300 days annualises to 2.48%, and the capital is locked the whole time.
-
-The arithmetic is exact. The risk is entirely in the word "equivalent".
+These examples use hypothetical inputs. See the [order procedure](../STRATEGY.md) and [Kalshi’s contract overview](https://help.kalshi.com/en/articles/13823766-what-are-prediction-markets) and [Polymarket order documentation](https://docs.polymarket.com/trading/place-orders).
