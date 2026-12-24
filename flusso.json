@@ -7,6 +7,7 @@
   "markets": [
     "prediction-markets"
   ],
+  "strategyType": "event_contract",
   "venues": {
     "reads": [
       "polymarket",
