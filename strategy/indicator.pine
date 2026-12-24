@@ -1,0 +1,34 @@
+//@version=6
+// Prediction Market Politics • companion to STRATEGY.md • MIT
+// Paste into TradingView's Pine Editor, save, and add to a chart.
+// In Settings → Inputs, select every external plot before enabling the study.
+// The initial Close choices are placeholders. Use time-aligned plots that emit
+// na on missing or stale observations. Recreate alerts after changing inputs.
+// This chart computes one screen. The agent checks the full universe, balances,
+// account limits, depth and live fills separately. An alert places no orders.
+indicator("Flusso · Prediction Market Politics", overlay = false, precision = 5)
+bound = input.bool(false, "All external plots are mapped", tooltip = "Leave off until each source uses its named series.")
+// Compare the same race, office, candidate, election cycle and certification rules.
+
+// Use one orientation at a time. For the reverse, add a second instance.
+// Map marginal YES and opposite NO buy limits in USD per $1 payout unit,
+// plus total USD fees for q pairs including any settlement charges.
+// Rebind every plot at the same quantity when testing another depth.
+yesLimit = input.source(close, "Venue A YES limit (USD)")
+noLimit = input.source(close, "Venue B NO limit (USD)")
+fees = input.source(close, "Combined fees for full size (USD)")
+units = input.int(1, "Matched payout units", minval = 1)
+reviewed = input.bool(false, "Settlement rules match", tooltip = "Read both rule sets. Reset after a contract or rule change.")
+
+// The plot is the projected dollar surplus at both limits. Ignore equality.
+// The agent checks all smaller lots, both budgets and new books separately.
+valid = bound and reviewed and yesLimit > 0 and yesLimit < 1 and noLimit > 0 and noLimit < 1 and fees >= 0
+cost = units * (yesLimit + noLimit) + fees
+margin = valid ? math.round(units - cost, 8) : na
+positive = valid and margin > 0
+plot(margin, "Net margin (USD)", color = positive ? color.green : color.red, style = plot.style_linebr)
+hline(0, "Break-even")
+
+// An alert marks a new positive spread on a closed bar. Independent orders
+// may fill unevenly. Recheck current depth and both resolutions before entry.
+alertcondition(barstate.isconfirmed and positive and not positive[1], "Positive margin", "Prediction Market Politics spread cleared fees. Reprice both legs.")
