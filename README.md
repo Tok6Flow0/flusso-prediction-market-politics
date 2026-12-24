@@ -22,7 +22,8 @@ A media projection and a certified election result can diverge during a recount.
 | **Scope** | Elections, nominations, appointments, legislation and political leadership. Filter by category before comparing markets. |
 | **Screen** | Use fresh two-sided books. Compare both YES/NO orientations in USD, then read both settlement rules in full. |
 | **Match** | Verify the election, office, candidate, jurisdiction and certification rule. Include cancellation, tie, dispute and timing rules. Exactly one leg must pay under every permitted outcome. |
-| **Size** | Use up to 5% of unused strategy allocation for the complete pair. Match whole $1 payout units. Check both fees, local funding and actual depth. |
+| **Auto** | Keep 10% of spendable funds free on each selected venue. Sum the remaining amounts and apply any smaller unused allocation to get A. |
+| **Size** | Use up to 5% of A for the complete pair. Match whole $1 payout units. Check both fees, local funding and actual depth. |
 | **Entry** | Choose the feasible pair with the greatest positive net dollar margin at its limits. Exclude duplicates and recheck both books within 30 seconds. |
 | **Orders** | Submit both limit buys together. Each venue fills independently. |
 | **Mismatch** | Cancel unfilled orders, reconcile late fills and reprice the missing units once within the original limits. Flag any exposure that remains. |
@@ -30,9 +31,12 @@ A media projection and a certified election result can diverge during a recount.
 
 ## Run the procedure
 
-1. Open [Prediction Market Politics in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-prediction-market-politics) and fork version 2.0.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
-2. Select the account and execution mode. Confirm the strategy allocation, venue permissions, cadence and risk limits. Validate the draft and check the runner supports both legs and order cancellation.
-3. On a qualifying run, check the order receipt against actual fills. The procedure uses the active execution route. Loading the document leaves account permissions unchanged.
+1. Open [Prediction Market Politics in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-prediction-market-politics) and fork version 2.1.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+2. Select the account, validate the strategy and choose Auto sizing. Kalshi and Polymarket must both accept buys and cancellations on the selected contracts. A single connected venue cannot complete this pair.
+3. Choose the AI runner, cadence and risk limits. Enable the intended mode. In Live, an authorized runner submits qualifying orders. Paper uses simulated balances and fills. Smart Risk can restrict a run to paper or signals.
+4. Check the first receipt for the budget, binding constraint, order state and confirmed fills. With both venues funded, the smaller local balance can still determine the number of pairs.
+
+Auto uses the current account’s spendable funds when no strategy allocation is assigned. An explicit zero cap stops new entries. A failed balance or policy read is a blocker. [See the calculations](strategy/arithmetic.md) for a worked example.
 
 ## TradingView
 

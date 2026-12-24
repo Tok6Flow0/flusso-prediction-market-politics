@@ -1,9 +1,9 @@
 {
   "schema": "flusso.strategy/v1",
   "name": "Prediction Market Politics",
-  "summary": "Buy matched politics contracts on Kalshi and Polymarket with equal payouts and a positive margin after fees.",
+  "summary": "Size and buy equal payouts across Kalshi and Polymarket when election rules match and both limits clear fees.",
   "kind": "prompt",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "markets": [
     "prediction-markets"
   ],
