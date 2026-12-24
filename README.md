@@ -11,9 +11,9 @@
 
 # Prediction Market Politics
 
-Compare two versions of the same question. For a valid hedge, exactly one purchased side must pay a dollar per unit. The first pass looks for a spread between opposing asks. The hard part is proving the contracts resolve on the same fact.
+An election desk calls a race on Tuesday. A recount changes the winner before certification. If you bought YES on the certified win and NO on the original call, both contracts can lose. This strategy looks for that kind of disagreement before it commits funds.
 
-A media projection and a certified election result can diverge during a recount. Even a large gap fails that match. Once the rules match, reprice both directions using the quantity the account can fund. A cheap first contract can hide an unprofitable last one.
+The test is simple to state. Exactly one purchased side must pay a dollar per unit under every permitted outcome. The [research guide](strategy/research.md) shows how to check both sets of rules against public records. Once they match, compare both directions at the quantity the account can fund. A cheap first contract can hide an unprofitable last one.
 
 ## Trading rules
 
@@ -31,7 +31,7 @@ A media projection and a certified election result can diverge during a recount.
 
 ## Run the procedure
 
-1. Open [Prediction Market Politics in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-prediction-market-politics) and fork version 2.1.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
+1. Open [Prediction Market Politics in Flusso Community](https://flusso.stream/app/community?repo=Tok6Flow0%2Fflusso-prediction-market-politics) and fork version 2.2.0, or give your agent the full [STRATEGY.md](STRATEGY.md). Existing forks keep their saved versions.
 2. Select the account, validate the strategy and choose Auto sizing. Kalshi and Polymarket must both accept buys and cancellations on the selected contracts. A single connected venue cannot complete this pair.
 3. Choose the AI runner, cadence and risk limits. Enable the intended mode. In Live, an authorized runner submits qualifying orders. Paper uses simulated balances and fills. Smart Risk can restrict a run to paper or signals.
 4. Check the first receipt for the budget, binding constraint, order state and confirmed fills. With both venues funded, the smaller local balance can still determine the number of pairs.
@@ -51,6 +51,7 @@ Enable **All external plots are mapped** last. Select the study’s alert condit
 | File | Purpose |
 | --- | --- |
 | [STRATEGY.md](STRATEGY.md) | Full order, recovery and exit procedure |
+| [Research guide](strategy/research.md) | Source checks for election calls, legislation, appointments and disputes |
 | [Rules](strategy/rules.md) | Entry and management checks |
 | [Calculations](strategy/arithmetic.md) | Sizing formulas and worked examples |
 | [Pseudocode](strategy/pseudocode.md) | Decision loop |
