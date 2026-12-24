@@ -35,3 +35,24 @@ For other jurisdictions, follow the authority specified in each contract. An una
 Use executable asks at the required depth. [Polymarket’s displayed price](https://docs.polymarket.com/concepts/prices-orderbook) can be a midpoint or last trade. [Kalshi’s native binary book](https://docs.kalshi.com/api-reference/market/get-market-orderbook) lists bids. A 62¢ NO bid represents a 38¢ YES ask of the same size. Use an already normalized ask directly.
 
 Check each final outcome and cash credit separately. [Kalshi determination](https://help.kalshi.com/en/articles/13823826-market-outcomes) can await the source agency. [Polymarket markets using UMA](https://docs.polymarket.com/polymarket-101) have a challenge period. Preserve the ruling, credit and fees for each leg. Flag any divergence while settlement is pending.
+
+## Find the records from a runner
+
+Use `list_flusso_capabilities` and `read_flusso`. Browse `getMarketFacts` with `assetGroup=prediction` and `instrumentType=politics`. Merge shared fields into the rows. Use `selectionId` in `instrumentIds` for exact reads without browse filters. Preserve `nativeInstrumentId` and outcome for the actual order. Use `getNewsFeed` if available with `q` set to the candidate or bill number, `sinceHours=72` and `limit=5`. Check `publishedAtUtc`, group by `storyId` and trace copies to their origin. Check `getNewsSources` for gaps. Missing coverage alone does not rule out a pair supported by complete independent evidence.
+
+With public web or HTTP access, use the [Kalshi ticker record](https://docs.kalshi.com/api-reference/market/get-market) for primary and secondary rules and the [order book](https://docs.kalshi.com/api-reference/market/get-market-orderbook) for quantities. Match the [Polymarket market ID](https://docs.polymarket.com/api-reference/markets/get-market-by-id) to its description and ordered outcomes. Select the corresponding token from `clobTokenIds` for the [CLOB book](https://docs.polymarket.com/api-reference/market-data/get-order-book). Check the tick, minimum and asks through the last unit. Use public identifiers only.
+
+Flusso Cloud can use its connected reads. If they return only indicative prices or lack controlling clauses, identify the unavailable evidence for that pair and continue screening. An agent with web access can use the primary sources above. Historical bars and traded prices cannot establish current depth.
+
+## Diagnose a run with no order
+
+| What the run found | What to verify |
+| --- | --- |
+| Reporting or signals only | Inspect the selected instance, published version, AI runner and mode. A Community listing does not activate an account. Existing forks keep their own text. |
+| A headline and two similar questions | Look up both market IDs and full clauses. A vote to advance a measure can succeed even if final passage fails. Name the missing clause or counterexample. |
+| A quote but no usable depth | Request the exact outcome and inspect book time, available levels and quantities. Price through the proposed size. Never size from the last trade. |
+| Two matching contracts but no funded pair | Check new-entry permissions on both connections, the unused allocation, each local hold and the minimum quantity after rounding. Identify the binding venue. |
+| Both limits together cost 96¢ | At 50 units, the premiums total $48. With $1 in combined charges, $1 of projected margin remains. At $2 in charges, reject the pair. Check smaller quantities at their own fees. |
+| Order accepted on only one venue | Check each fill separately. Follow the [recovery procedure](../STRATEGY.md) before considering any new pair. |
+
+In the Pine study, enable **Settlement rules match** only after testing both clauses. Turn it off when either source changes. A positive plot measures the stated limits and fees. The runner still needs current evidence, funds and permissions.
